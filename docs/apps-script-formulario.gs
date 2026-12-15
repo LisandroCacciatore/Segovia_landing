@@ -5,7 +5,10 @@
  * Reemplaza al webhook de n8n: no hay servidor, no hay costo, no hay OAuth.
  *
  * Como se despliega (una vez, 5 minutos):
- *   1. sheet.google.com -> hoja nueva con dos pestañas: "Consultas" y "Config".
+ *   1. La hoja se crea en la cuenta DEL ESTUDIO (la de Santiago), no en la de
+ *      quien programa: el script corre con esa cuenta y las consultas quedan
+ *      ahi. sheet.google.com -> hoja nueva con dos pestañas: "Consultas" y
+ *      "Config".
  *   2. Extensiones -> Apps Script -> pegar este archivo.
  *   3. En la hoja "Config": A1 = correo que recibe el aviso, A2 = nombre del
  *      estudio (opcional). La fila de encabezados en "Consultas" la crea el
@@ -14,6 +17,10 @@
  *        Ejecutar como: yo
  *        Quien puede acceder: cualquiera
  *      Copiar la URL /exec. Esa es la que va en el formulario.
+ *
+ * ANTI-SPAM: el formulario tiene que mandar un campo trampa oculto (`website`,
+ * ver abajo). Un humano no lo llena; un bot si. Si viene con algo, se responde
+ * ok y NO se guarda nada (no se le avisa al bot que lo detectamos).
  *
  * IMPORTANTE (CORS): Apps Script no responde el preflight OPTIONS. El
  * formulario tiene que mandar Content-Type: text/plain;charset=utf-8 (abajo
@@ -27,6 +34,12 @@ function doPost(e) {
   try {
     var raw = (e && e.postData && e.postData.contents) || '';
     var d = JSON.parse(raw);
+
+    // Trampa anti-spam: campo oculto que un humano no llena. Si viene con
+    // algo, se responde ok y NO se guarda ni se avisa (no se le da señal).
+    if (String(d.website || '').trim() !== '') {
+      return _json({ ok: true });
+    }
 
     // Validacion minima: solo lo indispensable. El formulario ya valida.
     if (!d || d.consent !== true) {
@@ -94,7 +107,10 @@ function _json(obj) {
  *   fetch(URL_DEL_SCRIPT, {
  *     method: 'POST',
  *     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
- *     body: JSON.stringify({ name, phone, email, service, message, consent: true, origen: 'landing' }),
+ *     body: JSON.stringify({ name, phone, email, service, message, consent: true, origen: 'landing', website: '' }),
+ *
+ * `website` es la trampa: un campo oculto en el HTML que una persona no ve ni
+ * llena. Si un bot lo completa, el script descarta la consulta.
  *   })
  *
  * No usar application/json: dispara preflight y Apps Script no lo contesta.

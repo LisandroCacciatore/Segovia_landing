@@ -1,0 +1,51 @@
+# .htaccess para el sitio del Estudio Segovia en cPanel
+# Va en la RAIZ del dominio (normalmente public_html/), junto al index.html
+# que genera `npm run build`.
+#
+# Tres cosas: HTTPS, que las rutas de la SPA no den 404, y cache.
+
+# --- 1. HTTPS obligatorio -------------------------------------------------
+<IfModule mod_rewrite.c>
+RewriteEngine On
+
+# Si entra por http, redirigir a https (301 permanente)
+RewriteCond %{HTTPS} off
+RewriteRule ^(.*)$ https://%{HTTP_HOST}/$1 [R=301,L]
+
+# --- 2. SPA: cualquier ruta que no sea archivo real -> index.html --------
+# React Router resuelve /blog, /blog/<slug>, /privacidad. Sin esto, recargar
+# en /blog/despidos-indemnizacion da 404 del servidor.
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_URI} !^/\.well-known/
+RewriteRule . /index.html [L]
+</IfModule>
+
+# --- 3. Cache -------------------------------------------------------------
+<IfModule mod_expires.c>
+ExpiresActive On
+# HTML: siempre revalida (si no, el usuario queda con una version vieja)
+ExpiresByType text/html "access plus 0 seconds"
+# Assets con hash en el nombre: cache largo
+ExpiresByType text/css "access plus 1 year"
+ExpiresByType application/javascript "access plus 1 year"
+ExpiresByType image/jpeg "access plus 6 months"
+ExpiresByType image/png "access plus 6 months"
+ExpiresByType image/webp "access plus 6 months"
+ExpiresByType image/svg+xml "access plus 6 months"
+ExpiresByType font/woff2 "access plus 1 year"
+</IfModule>
+
+<IfModule mod_headers.c>
+<Files "index.html">
+Header set Cache-Control "no-cache, must-revalidate"
+</Files>
+</IfModule>
+
+# --- 4. Compresion --------------------------------------------------------
+<IfModule mod_deflate.c>
+AddOutputFilterByType DEFLATE text/html text/css application/javascript application/json image/svg+xml
+</IfModule>
+
+# --- 5. Limpieza ----------------------------------------------------------
+Options -Indexes

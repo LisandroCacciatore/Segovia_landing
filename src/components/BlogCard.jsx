@@ -1,9 +1,21 @@
 import { Link } from 'react-router-dom';
 import { formatDate } from '../utils/formatDate.js';
+import { getBlogImage } from '../data/blogImages.js';
 
 export default function BlogCard({ post }) {
+  const img = getBlogImage(post.slug);
   return (
     <article className="group relative flex flex-col justify-between p-space-xl bg-surface-container rounded-xl shadow-md hover:-translate-y-1.5 transition-all duration-300 border border-surface-container-high/30">
+      {img && img.src && (
+        <img
+          src={img.src}
+          alt={img.alt}
+          width={img.width || 1200}
+          height={img.height || 630}
+          loading="lazy"
+          className="w-full h-48 object-cover rounded-lg mb-space-md"
+        />
+      )}
       <div className="space-y-space-md">
         <div className="flex items-center justify-between gap-space-sm">
           <Link

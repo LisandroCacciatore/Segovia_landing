@@ -73,7 +73,7 @@ export default function Testimonials() {
             className="inline-flex items-center gap-space-xs px-space-lg py-space-sm rounded-full bg-surface-container-high hover:bg-surface-container-highest text-on-surface text-body-sm font-medium shadow-sm transition-colors"
           >
             <span className="material-symbols-outlined text-primary text-[18px]">reviews</span>
-            <span>Ver comentarios en Google</span>
+            <span>Ver todas las reseñas en Google</span>
             <span className="material-symbols-outlined text-[16px]">open_in_new</span>
           </a>
         </div>

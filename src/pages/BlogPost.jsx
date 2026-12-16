@@ -4,6 +4,7 @@ import SchemaOrg from '../components/SchemaOrg.jsx';
 import { formatDate } from '../utils/formatDate.js';
 import { site } from '../data/site.js';
 import { author } from '../data/author.js';
+import { getBlogImage } from '../data/blogImages.js';
 import { getPostBySlug, getRelatedPosts } from '../data/blog.js';
 import { waLink } from '../utils/whatsapp.js';
 
@@ -115,6 +116,16 @@ export default function BlogPost() {
           <h1 className="font-display-hero text-display-hero-mobile md:text-headline-lg text-on-surface leading-tight">
             {post.title}
           </h1>
+
+          {getBlogImage(post.slug)?.src && (
+            <img
+              src={getBlogImage(post.slug).src}
+              alt={getBlogImage(post.slug).alt}
+              width={getBlogImage(post.slug).width || 1200}
+              height={getBlogImage(post.slug).height || 630}
+              className="w-full rounded-xl object-cover mt-space-lg"
+            />
+          )}
 
           <div className="flex flex-wrap items-center gap-space-lg text-on-surface-variant font-body-sm pt-space-xs">
             <div className="flex items-center gap-space-xs">
